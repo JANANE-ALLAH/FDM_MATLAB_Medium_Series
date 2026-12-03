@@ -3,7 +3,7 @@
 A three-part series turning a research-grade MATLAB code base on the Finite Difference Method into publication-ready Medium articles. Each part is self-contained but the three together form a complete journey, from first principles to a trustworthy numerical solver.
 
 > **Author:** Mohamed JANANE ALLAH
-> **Source code:** see [`../`](../) — original 24 MATLAB scripts and the production rapport from `TP4_Master_FST.m`.
+> **Source code:** the `matlab_code/` folder of each article (distilled from 24 original MATLAB scripts, see the source-file mapping below).
 
 ---
 
@@ -17,11 +17,57 @@ A three-part series turning a research-grade MATLAB code base on the Finite Diff
 
 ---
 
+## Example result
+
+`Article_1_MDF_Fundamentals/matlab_code/ode_linear_mesh_refinement.m` solves `du/dx = u`, `u(0) = 1` on `[0, 1]` with the explicit Euler scheme and compares it with the exact solution `exp(x)`. Output (MATLAB R2021a):
+
+```
+Mesh refinement study  (du/dx = u, u(0)=1)
+  N      h         err_max
+ ---    ------    -----------
+  5      0.2500    2.769e-01
+  10     0.1111    1.371e-01
+  20     0.0526    6.825e-02
+  40     0.0256    3.405e-02
+  80     0.0127    1.701e-02
+```
+
+Halving `h` halves the error: explicit Euler is first-order accurate, as expected.
+
+## Validation case
+
+`Article_3_MDF_Performance_Validation/matlab_code/poisson_dirichlet_sparse.m` solves the 2D Poisson problem on `(0,1)²` with homogeneous Dirichlet conditions (5-point stencil, sparse matrix) and compares it with the exact solution `u(x,y) = sin(πx) sin(πy)`. Output (MATLAB R2021a):
+
+```
+Single-grid: N = 100, h = 0.0101, max error = 8.390e-05
+
+Convergence table (Poisson 2D Dirichlet):
+  N    h        err_max     order
+  ---  -------  ----------  ------
+  20   0.0526  2.266e-03    --
+  30   0.0345  9.757e-04    1.99
+  40   0.0256  5.400e-04    2.00
+  50   0.0204  3.423e-04    2.00
+  60   0.0169  2.361e-04    2.00
+```
+
+The observed order is 2.00, the theoretical order of the centred scheme. On the 100 × 100 grid the maximum error is 8.4 × 10⁻⁵ for a solution of amplitude 1.
+
+| Numerical solution, exact solution and error (N = 100) | Observed O(h²) convergence |
+|---|---|
+| ![Poisson 2D: numerical, exact, error](docs/poisson_solution.png) | ![Poisson 2D: convergence](docs/poisson_convergence.png) |
+
+Article 3 also checks the vibrating string (CFL condition, energy) and a forced harmonic oscillator (stability, energy, error): run `Article_3_MDF_Performance_Validation/figures/run_all_figures.m`.
+
+---
+
 ## Folder structure
 
 ```
-Medium_Articles/
+FDM_MATLAB_Medium_Series/
 ├── README.md                                    <-- this file
+├── LICENSE                                      MIT licence
+├── docs/                                        figures shown in this README
 ├── Article_1_MDF_Fundamentals/
 │   ├── article.md                               full Medium article
 │   ├── summary.md                               SEO title, tags, hashtags
@@ -29,39 +75,39 @@ Medium_Articles/
 │   ├── matlab_code/
 │   │   ├── sin_derivative_at_0.m
 │   │   ├── Taylor2D_sin.m
-│   │   ├── 01_taylor_sin_1D.m
-│   │   ├── 02_taylor_sin_2D.m
-│   │   ├── 03_ode_linear_basic.m
-│   │   └── 04_ode_linear_mesh_refinement.m
+│   │   ├── taylor_sin_1D.m
+│   │   ├── taylor_sin_2D.m
+│   │   ├── ode_linear_basic.m
+│   │   └── ode_linear_mesh_refinement.m
 │   └── figures/
-│       └── 06_run_all_figures.m
+│       └── run_all_figures.m
 │
 ├── Article_2_MDF_Advanced_Application/
 │   ├── article.md
 │   ├── summary.md
 │   ├── references.md
 │   ├── matlab_code/
-│   │   ├── 01_riccati_setup.m
-│   │   ├── 02_riccati_euler_explicit.m
-│   │   ├── 03_riccati_euler_implicit_newton.m
-│   │   ├── 04_riccati_RK2_RK4.m
-│   │   ├── 05_riccati_predictor_corrector.m
-│   │   ├── 06_riccati_local_linearisation.m
-│   │   └── 07_riccati_all_methods.m
+│   │   ├── riccati_setup.m
+│   │   ├── riccati_euler_explicit.m
+│   │   ├── riccati_euler_implicit_newton.m
+│   │   ├── riccati_RK2_RK4.m
+│   │   ├── riccati_predictor_corrector.m
+│   │   ├── riccati_local_linearisation.m
+│   │   └── riccati_all_methods.m
 │   └── figures/
-│       └── 08_run_all_figures.m
+│       └── run_all_figures.m
 │
 └── Article_3_MDF_Performance_Validation/
     ├── article.md
     ├── summary.md
     ├── references.md
     ├── matlab_code/
-    │   ├── 01_poisson_dirichlet_sparse.m
-    │   ├── 02_wave_string_CFL.m
-    │   ├── 03_oscillator_stability_energy.m
-    │   └── 04_convergence_helpers.m
+    │   ├── poisson_dirichlet_sparse.m
+    │   ├── wave_string_CFL.m
+    │   ├── oscillator_stability_energy.m
+    │   └── convergence_helpers.m
     └── figures/
-        └── 09_run_all_figures.m
+        └── run_all_figures.m
 ```
 
 ---
@@ -80,7 +126,7 @@ Each article is **self-contained**: it states its prerequisites, links to the ot
 
 1. Open MATLAB (R2014b or later — no toolbox needed).
 2. Change directory to one of `Article_*/figures/`.
-3. Run the corresponding `06_/08_/09_run_all_figures.m` script.
+3. Run `run_all_figures.m`.
 4. PNG files are saved next to the script.
 
 Total runtime for the three articles together: **less than 2 minutes** on a regular laptop.
@@ -89,7 +135,7 @@ Total runtime for the three articles together: **less than 2 minutes** on a regu
 
 ## Source-file mapping
 
-The articles are *not* a verbatim reproduction of any single source file. They distill, refactor and re-document the original 24 MATLAB scripts of [`../`](../). The exact mapping per article is in each `references.md`.
+The articles are *not* a verbatim reproduction of any single source file. They distill, refactor and re-document the original 24 MATLAB scripts. The exact mapping per article is in each `references.md`.
 
 | Original file | Used in |
 |---|---|
@@ -112,7 +158,7 @@ The articles are *not* a verbatim reproduction of any single source file. They d
 
 ## License
 
-All code released for **academic and educational reuse**, with attribution. Commercial reuse should be discussed.
+The code is released under the **MIT licence** (see [`LICENSE`](LICENSE)). If you reuse it, please cite the series:
 
 ```bibtex
 @misc{Janane2026_FDM_Series,
@@ -120,7 +166,7 @@ All code released for **academic and educational reuse**, with attribution. Comm
   title        = {Finite Difference Method in MATLAB --- A Three-Part Series},
   year         = {2026},
   howpublished = {Medium},
-  note         = {Source code released under academic-use licence}
+  note         = {Source code released under the MIT licence}
 }
 ```
 
